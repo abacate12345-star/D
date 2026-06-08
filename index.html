@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coleta Educacional com Consentimento</title>
+  <style>
+    :root{
+      --bg1:#0f172a;
+      --bg2:#111827;
+      --card: rgba(17, 24, 39, .78);
+      --line: rgba(255,255,255,.09);
+      --text:#e5e7eb;
+      --muted:#94a3b8;
+      --accent:#22c55e;
+      --accent2:#38bdf8;
+      --danger:#f87171;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      min-height:100vh;
+      background:
+        radial-gradient(circle at top left, #1d4ed8 0, transparent 35%),
+        radial-gradient(circle at top right, #0ea5e9 0, transparent 28%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .wrap{width:100%; max-width:980px}
+    .hero{
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:28px;
+      box-shadow:0 24px 80px rgba(0,0,0,.35);
+      backdrop-filter: blur(10px);
+    }
+    h1{
+      margin:0 0 10px;
+      font-size:clamp(28px, 4vw, 46px);
+      line-height:1.1;
+    }
+    p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.6;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      color:#dbeafe;
+      background:rgba(59,130,246,.12);
+      margin-bottom:16px;
+      font-size:14px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0, 1fr));
+      gap:16px;
+      margin-top:24px;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+    }
+    .label{
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      color:var(--muted);
+      margin-bottom:8px;
+    }
+    .value{
+      font-size:15px;
+      word-break:break-word;
+      min-height:24px;
+    }
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-top:24px;
+      align-items:center;
+    }
+    button{
+      border:0;
+      border-radius:14px;
+      padding:14px 18px;
+      font-weight:700;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+    button:hover{transform:translateY(-1px)}
+    .primary{
+      background:linear-gradient(135deg, var(--accent), #86efac);
+      color:#052e16;
+    }
+    .secondary{
+      background:transparent;
+      color:var(--text);
+      border:1px solid var(--line);
+    }
+    .note{
+      margin-top:18px;
+      padding:14px 16px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(56,189,248,.08);
+      color:#cffafe;
+    }
+    .status{
+      margin-top:14px;
+      font-weight:600;
+    }
+    .ok{color:#86efac}
+    .err{color:#fca5a5}
+    .small{
+      margin-top:12px;
+      color:var(--muted);
+      font-size:13px;
+    }
+    code{
+      background:rgba(255,255,255,.08);
+      padding:2px 6px;
+      border-radius:8px;
+    }
+    @media (max-width: 720px){
+      .grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="badge">Exemplo educacional • envio com consentimento</div>
+      <h1>Informações do visitante</h1>
+      <p>Os dados abaixo são exibidos na tela e só serão enviados após o clique no botão de autorização.</p>
+
+      <div class="grid">
+        <div class="card"><div class="label">IP</div><div class="value" id="ip">Carregando...</div></div>
+        <div class="card"><div class="label">Horário do acesso</div><div class="value" id="time">Carregando...</div></div>
+        <div class="card"><div class="label">URL</div><div class="value" id="url">Carregando...</div></div>
+        <div class="card"><div class="label">Sistema operacional</div><div class="value" id="os">Carregando...</div></div>
+        <div class="card"><div class="label">Navegador</div><div class="value" id="browser">Carregando...</div></div>
+        <div class="card"><div class="label">Idioma</div><div class="value" id="lang">Carregando...</div></div>
+      </div>
+
+      <div class="note">
+        Ao clicar em <strong>Autorizar envio</strong>, os dados serão enviados para o destino configurado no formulário.
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="consentBtn">Autorizar envio</button>
+        <button class="secondary" id="copyBtn">Copiar dados</button>
+      </div>
+
+      <div class="status" id="status"></div>
+      <div class="small">
+        Para enviar por e-mail, use um endpoint do <code>Formspree</code> ou a API do <code>EmailJS</code>.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const info = {
+      ip: "Indisponível",
+      time: new Date().toLocaleString("pt-BR"),
+      url: location.href,
+      os: detectOS(),
+      browser: detectBrowser(),
+      lang: navigator.language || "Desconhecido"
+    };
+
+    const els = {
+      ip: document.getElementById("ip"),
+      time: document.getElementById("time"),
+      url: document.getElementById("url"),
+      os: document.getElementById("os"),
+      browser: document.getElementById("browser"),
+      lang: document.getElementById("lang"),
+      status: document.getElementById("status"),
+    };
+
+    function detectOS() {
+      const ua = navigator.userAgent;
+      if (/Windows/i.test(ua)) return "Windows";
+      if (/Mac OS X|Macintosh/i.test(ua)) return "macOS";
+      if (/Android/i.test(ua)) return "Android";
+      if (/iPhone|iPad|iPod/i.test(ua)) return "iOS";
+      if (/Linux/i.test(ua)) return "Linux";
+      return navigator.platform || "Desconhecido";
+    }
+
+    function detectBrowser() {
+      const ua = navigator.userAgent;
+      if (/Edg/i.test(ua)) return "Microsoft Edge";
+      if (/Chrome/i.test(ua) && !/Edg/i.test(ua)) return "Google Chrome";
+      if (/Firefox/i.test(ua)) return "Mozilla Firefox";
+      if (/Safari/i.test(ua) && !/Chrome/i.test(ua)) return "Safari";
+      if (/OPR|Opera/i.test(ua)) return "Opera";
+      return "Desconhecido";
+    }
+
+    async function fetchIP() {
+      try {
+        const res = await fetch("https://api.ipify.org?format=json");
+        const data = await res.json();
+        info.ip = data.ip || "Indisponível";
+      } catch (e) {
+        info.ip = "Indisponível";
+      }
+      render();
+    }
+
+    function render() {
+      els.ip.textContent = info.ip;
+      els.time.textContent = info.time;
+      els.url.textContent = info.url;
+      els.os.textContent = info.os;
+      els.browser.textContent = info.browser;
+      els.lang.textContent = info.lang;
+    }
+
+    function buildMessage() {
+      return [
+        `IP: ${info.ip}`,
+        `Horário: ${info.time}`,
+        `URL: ${info.url}`,
+        `Sistema operacional: ${info.os}`,
+        `Navegador: ${info.browser}`,
+        `Idioma: ${info.lang}`
+      ].join("\n");
+    }
+
+    // 1) Configure seu endpoint do Formspree aqui:
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/xqeobkag";
+
+    async function sendToFormspree() {
+      const payload = {
+        email: "celiacvalenca@gmail.com",
+        message: buildMessage()
+      };
+
+      const res = await fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) throw new Error("Falha no envio");
+      return true;
+    }
+
+    document.getElementById("consentBtn").addEventListener("click", async () => {
+      els.status.className = "status";
+      els.status.textContent = "Enviando...";
+      try {
+        await sendToFormspree();
+        els.status.className = "status ok";
+        els.status.textContent = "Dados enviados com sucesso.";
+      } catch (e) {
+        els.status.className = "status err";
+        els.status.textContent = "Não foi possível enviar. Verifique a configuração do endpoint.";
+      }
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(buildMessage());
+        els.status.className = "status ok";
+        els.status.textContent = "Dados copiados para a área de transferência.";
+      } catch {
+        els.status.className = "status err";
+        els.status.textContent = "Não foi possível copiar.";
+      }
+    });
+
+    render();
+    fetchIP();
+  </script>
+</body>
+</html>
